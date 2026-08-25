@@ -45,6 +45,10 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          # Enables Pages for the repo on first run (requires an admin token
+          # with the `pages: write` scope if GITHUB_TOKEN can't do it).
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
