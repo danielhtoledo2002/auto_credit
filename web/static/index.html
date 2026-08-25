@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Robust auto loan simulator: amortization, capital contributions, insurance financing. Built with Rust + WebAssembly." />
+  <title>Auto Loan Simulator</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+          onerror="window.__echartsCdnFailed = true"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>🚗 Auto Loan Simulator</h1>
+    <p class="subtitle">
+      Amortization, capital contributions &amp; insurance financing —
+      computed in your browser with <strong>Rust + WebAssembly</strong>.
+      Amounts shown in Mexican pesos (MX$).
+    </p>
+  </header>
+
+  <main>
+    <!-- Global error / warning banners -->
+    <div id="error-banner" class="banner banner-error hidden" role="alert" aria-live="assertive"></div>
+    <div id="warning-banner" class="banner banner-warning hidden" role="status" aria-live="polite"></div>
+    <div id="wasm-status" class="banner banner-info hidden"></div>
+
+    <section class="card" id="input-section">
+      <h2>Loan Information</h2>
+
+      <div class="grid">
+        <div class="field">
+          <label for="initial-balance">Initial loan balance (MX$)</label>
+          <input type="number" id="initial-balance" min="1" step="0.01" placeholder="e.g. 350000" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="annual-rate">Annual interest rate (%)</label>
+          <input type="number" id="annual-rate" min="0" max="100" step="0.01" placeholder="e.g. 12.5" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="term-months">Original loan term (months)</label>
+          <input type="number" id="term-months" min="1" max="1200" step="1" placeholder="e.g. 60" inputmode="numeric" />
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <h2>Monthly Payment</h2>
+      <div class="grid">
+        <div class="field checkbox-field">
+          <label class="checkbox">
+            <input type="checkbox" id="calc-payment" checked />
+            Calculate the monthly payment automatically
+          </label>
+        </div>
+        <div class="field" id="payment-field">
+          <label for="monthly-payment">Monthly payment (MX$)</label>
+          <input type="number" id="monthly-payment" min="0.01" step="0.01" placeholder="auto" inputmode="decimal" />
+          <small id="payment-preview" class="hint"></small>
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <h2>Insurance Settings</h2>
+      <div class="grid">
+        <div class="field checkbox-field">
+          <label class="checkbox">
+            <input type="checkbox" id="insurance-enabled" />
+            Finance insurance renewals into the loan
+          </label>
+        </div>
+      </div>
+      <div class="grid insurance-fields" id="insurance-fields">
+        <div class="field">
+          <label for="life-insurance">Annual life insurance (MX$)</label>
+          <input type="number" id="life-insurance" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="car-insurance">Annual car insurance (MX$)</label>
+          <input type="number" id="car-insurance" min="0" step="0.01" placeholder="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="insurance-frequency">Renewal frequency (months)</label>
+          <input type="number" id="insurance-frequency" min="1" max="1200" step="1" placeholder="e.g. 12" inputmode="numeric" />
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <h2>Strategy after a capital contribution</h2>
+      <div class="grid strategy-grid">
+        <div class="field radio-field">
+          <label class="radio">
+            <input type="radio" name="strategy" value="reduce_term" checked />
+            <span><strong>Reduce term</strong> — keep the payment, pay off the loan earlier</span>
+          </label>
+        </div>
+        <div class="field radio-field">
+          <label class="radio">
+            <input type="radio" name="strategy" value="reduce_payment" />
+            <span><strong>Reduce monthly payment</strong> — keep the term, lower the payment</span>
+          </label>
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <h2>Capital Contributions</h2>
+      <p class="hint">Lump-sum extra payments. Month must be within the original term, and the amount cannot exceed the estimated balance at that month.</p>
+      <div id="contributions"></div>
+      <div class="row">
+        <button type="button" class="btn btn-secondary" id="add-contribution">＋ Add contribution</button>
+      </div>
+
+      <div class="row actions">
+        <button type="button" class="btn btn-primary" id="run-btn">▶ Run simulation</button>
+        <button type="button" class="btn btn-secondary" id="export-csv" disabled>⬇ Export table (CSV)</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="results-section">
+      <h2>Final Summary</h2>
+      <div class="summary-grid" id="final-summary"></div>
+
+      <h2>Balance &amp; Interest Over Time</h2>
+      <div id="balance-chart" class="chart"></div>
+      <div id="balance-chart-fallback" class="banner banner-warning hidden"></div>
+
+      <h2>Yearly Summary</h2>
+      <div class="table-wrap">
+        <table id="yearly-table"></table>
+      </div>
+
+      <h2>Monthly Amortization Schedule</h2>
+      <p class="hint" id="monthly-table-note"></p>
+      <div class="table-wrap">
+        <table id="monthly-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with Rust, compiled to WebAssembly. No data leaves your browser.</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[package]
+name = "auto-credit-web"
+version.workspace = true
+edition.workspace = true
+description = "WASM bindings for the auto loan simulator web app"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+auto-credit-core = { path = "../core" }
+wasm-bindgen = "0.2"
+serde = "1"
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
